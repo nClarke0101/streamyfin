@@ -57,6 +57,7 @@ import {
 import { writeToLog } from "@/utils/log";
 import { generateDeviceProfile } from "@/utils/profiles/native";
 import { msToTicks, ticksToSeconds } from "@/utils/time";
+import { getCustomHeaders } from "@/utils/jellyfin/jellyfin";
 
 export default function page() {
   const videoRef = useRef<MpvPlayerViewRef>(null);
@@ -593,6 +594,7 @@ export default function page() {
     if (!offline && api?.accessToken) {
       source.headers = {
         Authorization: `MediaBrowser Token="${api.accessToken}"`,
+        ...(api.basePath ? getCustomHeaders(api.basePath) : {}),
       };
     }
 

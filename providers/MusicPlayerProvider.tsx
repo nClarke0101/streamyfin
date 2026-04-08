@@ -32,6 +32,7 @@ import { apiAtom, userAtom } from "@/providers/JellyfinProvider";
 import { useNetworkStatus } from "@/providers/NetworkStatusProvider";
 import { settingsAtom } from "@/utils/atoms/settings";
 import { getAudioStreamUrl } from "@/utils/jellyfin/audio/getAudioStreamUrl";
+import { getCustomHeaders } from "@/utils/jellyfin/jellyfin";
 import { storage } from "@/utils/mmkv";
 
 // Storage keys
@@ -261,6 +262,10 @@ const itemToTrack = (
     );
   }
 
+  // Only add custom headers for remote URLs (not local file:// paths)
+  const headers =
+    !cachedUrl && api?.basePath ? getCustomHeaders(api.basePath) : {};
+
   return {
     id: item.Id || "",
     url: finalUrl,
@@ -269,6 +274,7 @@ const itemToTrack = (
     album: item.Album || undefined,
     artwork,
     duration: item.RunTimeTicks ? item.RunTimeTicks / 10000000 : undefined,
+    ...(Object.keys(headers).length > 0 ? { headers } : {}),
   };
 };
 
